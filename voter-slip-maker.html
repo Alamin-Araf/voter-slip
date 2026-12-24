@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ভোটার স্লিপ তৈরি</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0b5d46;--r:#c81e3a}
+*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#eef3f0;color:#10201a}
+header{background:var(--g);color:#fff;padding:18px;text-align:center}h1{margin:0}
+main{max-width:900px;margin:auto;padding:12px}
+section{background:#fff;border-top:4px solid var(--g);padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:19px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:14px}input,select,textarea{width:100%;font:inherit;padding:7px;border:1px solid #aab;background:#fff}
+input[type=checkbox]{width:auto}
+button{font:inherit;font-weight:700;padding:9px 16px;border:0;background:var(--g);color:#fff;cursor:pointer}
+#print{width:100%;background:var(--r);font-size:19px;margin-top:12px}
+.tw{max-height:320px;overflow:auto;margin-top:8px}table{border-collapse:collapse;font-size:13px;white-space:nowrap}
+td,th{border:1px solid #ccd;padding:3px 6px}td{min-width:60px}
+#sample{overflow:auto;margin-top:10px}
+.slip{width:var(--w);height:var(--h);border:1px dashed #000;padding:.07in;display:flex;flex-direction:column;overflow:hidden;font-size:var(--s);line-height:1.25;color:#000;background:#fff;break-inside:avoid}
+.top{display:flex;justify-content:space-between;font-weight:700;border-bottom:1px solid #000}
+.info{flex:1;min-height:0;overflow:hidden}
+.cand{display:flex;gap:6px;align-items:center;border-top:1px solid #000}.cand div{flex:1}
+.cand img{height:var(--i);width:var(--i);object-fit:contain}
+.press{font-size:.75em;text-align:center}
+.banner .top{background:#000;color:#fff;padding:0 4px}
+.ticket .top{flex-direction:row-reverse;border:2px solid #000;padding:0 4px}
+#out{display:none}
+@page{size:A4;margin:.25in}
+@media print{body{background:#fff}header,main{display:none}#out{display:block}.page{display:grid;grid-template-columns:repeat(2,var(--w));justify-content:center;column-gap:.1in;break-after:page}.page:last-child{break-after:auto}}
+</style></head><body>
+<header><h1>ভোটার স্লিপ তৈরি</h1>তালিকা আপনার ডিভাইসেই থাকে, কোথাও পাঠানো হয় না</header>
+<main>
+<section><h2>১. ভোটার তালিকা (PDF / CSV)</h2>
+<input type="file" id="file" accept=".pdf,.csv" multiple>
+<label>PDF-এর প্রতি পাতায় কলাম <select id="cols"><option>3</option><option>2</option><option>1</option></select></label>
+<p id="msg">CSV কলাম: ক্রমিক, নাম, ভোটার নং, পিতা/স্বামী, মাতা, পেশা, জন্ম তারিখ, ঠিকানা</p>
+<button id="add">হাতে একজন যোগ করুন</button> <button id="clear">তালিকা মুছুন</button>
+<div class="tw"><table id="tb"></table></div>
+<details><summary>PDF থেকে পড়া কাঁচা লেখা</summary><textarea id="raw" rows="6"></textarea></details></section>
+<section><h2>২. প্রার্থী ও ছাপাখানা</h2><div class="f">
+<label>প্রার্থীর নাম<input id="cname"></label>
+<label>পদ<select id="post"><option>চেয়ারম্যান</option><option>সাধারণ সদস্য (মেম্বার)</option><option>সংরক্ষিত নারী সদস্য</option></select></label>
+<label>ইউনিয়ন<input id="union"></label>
+<label>মার্কার নাম<input id="marka"></label>
+<label>প্রার্থীর ছবি<input type="file" accept="image/*" id="photo"></label>
+<label>মার্কার ছবি<input type="file" accept="image/*" id="symbol"></label>
+<label>ভোটের তারিখ<input id="vdate"></label>
+<label>ওয়ার্ড নং<input id="ward"></label>
+<label>ভোটকেন্দ্র<input id="centre"></label>
+<label>ছাপাখানার নাম<input id="pname"></label>
+<label>ছাপাখানার ঠিকানা<input id="padd"></label>
+<label>মোবাইল<input id="pmob"></label>
+<label>ছাপার তারিখ<input id="pdate"></label></div></section>
+<section><h2>৩. নকশা ও প্রিন্ট</h2><div class="f">
+<label>নকশা<select id="design"><option value="">সাদা</option><option value="banner">কালো ব্যানার</option><option value="ticket">টিকিট</option></select></label>
+<label>মাপ<select id="size"><option value="10">৩.৫×২.১ ইঞ্চি (পাতায় ১০টি)</option><option value="8">৩.৭৫×২.৬ ইঞ্চি (৮টি)</option><option value="14">৩.৬×১.৫ ইঞ্চি (১৪টি)</option></select></label>
+<label>ক্রমিক থেকে<input id="from" type="number"></label>
+<label>ক্রমিক পর্যন্ত<input id="to" type="number"></label></div>
+<p>স্লিপে থাকবে: <span id="fields"></span></p>
+<div id="sample"></div>
+<button id="print">স্লিপ প্রিন্ট / PDF সেভ</button>
+<p>প্রিন্ট পাতায় Paper size A4, Scale 100% রাখুন।</p></section>
+</main><div id="out"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const K=['no','name','vid','father','mother','job','dob','addr'];
+const H=['ক্রমিক','নাম','ভোটার নং','পিতা/স্বামী','মাতা','পেশা','জন্ম তারিখ','ঠিকানা'];
+let V=[],img={};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>+String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+$('fields').innerHTML=[2,3,4,5,6,7].map(i=>`<label style="display:inline-block;margin-right:10px"><input type="checkbox" value="${K[i]}" ${i<4||i==7?'checked':''}> ${H[i]}</label>`).join('');
+
+function parse(text){
+  const parts=text.split(/(?=[০-৯0-9]{3,4}\s*\.\s*ন\S{0,3}ম\s*[:ঃ])/);
+  const stop='(?=\\s*(?:ভোটার\\s*নং|পিতা|স্বামী|মাতা|পেশা|জন্ম\\s*তারিখ|ঠিকানা)\\s*[:ঃ]|\\n|$)';
+  return parts.map(p=>{
+    const no=p.match(/^([০-৯0-9]{3,4})\s*\./);if(!no)return;
+    const g=l=>((p.match(new RegExp('(?:'+l+')\\s*[:ঃ]\\s*(.*?)'+stop))||[])[1]||'').replace(/,\s*$/,'');
+    return {no:no[1],name:g('ন\\S{0,3}ম'),vid:g('ভোটার\\s*নং'),father:g('পিতা|স্বামী'),mother:g('মাতা'),job:g('পেশা'),dob:g('জন্ম\\s*তারিখ'),addr:g('ঠিকানা')};
+  }).filter(Boolean);
+}
+async function readPdf(f){
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+  const n=+$('cols').value;let all='';
+  for(let p=1;p<=pdf.numPages;p++){
+    $('msg').textContent=`পড়া হচ্ছে: পাতা ${p}/${pdf.numPages}`;
+    const page=await pdf.getPage(p),w=page.getViewport({scale:1}).width;
+    const items=(await page.getTextContent()).items.filter(i=>i.str);
+    for(let c=0;c<n;c++){
+      const col=items.filter(i=>Math.min(n-1,Math.floor(i.transform[4]/(w/n)))==c)
+        .sort((a,b)=>b.transform[5]-a.transform[5]);
+      const lines=[];
+      col.forEach(i=>{const l=lines[lines.length-1];
+        l&&Math.abs(l.y-i.transform[5])<3?l.a.push(i):lines.push({y:i.transform[5],a:[i]})});
+      lines.forEach(l=>{let end=null,s='';
+        l.a.sort((a,b)=>a.transform[4]-b.transform[4]).forEach(i=>{
+          if(end!==null&&i.transform[4]-end>1.5)s+=' ';s+=i.str;end=i.transform[4]+i.width});
+        all+=s.normalize('NFC')+'\n'});
+    }
+  }
+  $('raw').value+=all;return parse(all);
+}
+const readCsv=async f=>(await f.text()).trim().split(/\r?\n/).slice(1).map(r=>{
+  const c=(r.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[]).map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
+  return Object.fromEntries(K.map((k,i)=>[k,c[i]||'']))});
+$('file').onchange=async e=>{
+  let got=0;
+  try{for(const f of e.target.files){const r=/\.csv$/i.test(f.name)?await readCsv(f):await readPdf(f);got+=r.length;V.push(...r)}
+    $('msg').textContent=got?`${got} জন পাওয়া গেছে। নামগুলো মিলিয়ে নিন; ভুল থাকলে ঘরে চাপ দিয়ে ঠিক করুন।`:'কোনো ভোটার পড়া যায়নি। নিচের কাঁচা লেখা দেখুন; PDF স্ক্যান করা বা ফন্ট ভাঙা হতে পারে।';
+  }catch(x){$('msg').textContent='ফাইল খোলা যায়নি: '+x.message}
+  e.target.value='';table();
+};
+function table(){
+  $('tb').innerHTML='<tr>'+H.map(h=>`<th>${h}</th>`).join('')+'</tr>'+V.map((v,r)=>'<tr>'+K.map(k=>`<td contenteditable data-r="${r}" data-k="${k}">${esc(v[k])}</td>`).join('')+'</tr>').join('');
+  sample();
+}
+$('tb').oninput=e=>{const d=e.target.dataset;V[d.r][d.k]=e.target.textContent;sample()};
+$('add').onclick=()=>{V.push({no:String(V.length+1).padStart(3,'0')});table()};
+$('clear').onclick=()=>{V=[];$('raw').value='';table()};
+function slip(v){
+  const val=id=>esc($(id).value);
+  const on=[...document.querySelectorAll('#fields input:checked')].map(x=>x.value);
+  return `<div class="slip ${$('design').value}"><div class="top"><span>ভোটার স্লিপ</span><span>ক্রমিক: ${esc(v.no)}</span></div>
+<div class="info"><b>নাম: ${esc(v.name)}</b>${on.map(k=>v[k]?`<div>${H[K.indexOf(k)]}: ${esc(v[k])}</div>`:'').join('')}
+${val('ward')?`<div>ওয়ার্ড: ${val('ward')}</div>`:''}${val('centre')?`<div>কেন্দ্র: ${val('centre')}</div>`:''}${val('vdate')?`<div>ভোটের তারিখ: ${val('vdate')}</div>`:''}</div>
+<div class="cand">${img.symbol?`<img src="${img.symbol}">`:''}<div><b>${val('marka')} মার্কায় ভোট দিন</b><br>${val('cname')}, ${val('post')} পদপ্রার্থী${val('union')?', '+val('union'):''}</div>${img.photo?`<img src="${img.photo}">`:''}</div>
+<div class="press">ছাপা: ${val('pname')}, ${val('padd')}, ${val('pmob')}, ${val('pdate')}</div></div>`;
+}
+function sample(){
+  const s={10:['3.5in','2.1in','8.5pt','.45in'],8:['3.75in','2.6in','10pt','.55in'],14:['3.6in','1.5in','7pt','.3in']}[$('size').value];
+  ['--w','--h','--s','--i'].forEach((p,i)=>document.body.style.setProperty(p,s[i]));
+  $('sample').innerHTML=slip(V[0]||{no:'০০১',name:'নমুনা ভোটার',father:'নমুনা পিতা',addr:'নমুনা গ্রাম'});
+}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.type!='file'&&!e.target.dataset.r)sample()});
+['photo','symbol'].forEach(id=>$(id).onchange=e=>{const r=new FileReader();r.onload=()=>{img[id]=r.result;sample()};if(e.target.files[0])r.readAsDataURL(e.target.files[0])});
+$('print').onclick=()=>{
+  const miss=['cname','marka','pname','padd','pmob'].some(i=>!$(i).value.trim());
+  const a=$('from').value,b=$('to').value;
+  const list=V.filter(v=>(!a||num(v.no)>=a)&&(!b||num(v.no)<=b));
+  const msg=!list.length?'আগে ভোটার তালিকা দিন':miss?'প্রার্থী, মার্কা ও ছাপাখানার তথ্য পূরণ করুন':'';
+  if(msg)return alert(msg);
+  const n=+$('size').value;let h='';
+  for(let i=0;i<list.length;i+=n)h+=`<div class="page">${list.slice(i,i+n).map(slip).join('')}</div>`;
+  $('out').innerHTML=h;setTimeout(()=>print(),300);
+};
+table();
+</script></body></html>
